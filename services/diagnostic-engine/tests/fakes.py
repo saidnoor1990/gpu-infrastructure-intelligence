@@ -14,6 +14,8 @@ class FakePrometheus(Prometheus):
             "count(": 1,
             "PCIE_REPLAY": 0.0,
             "quantile": 1.0,
+            "LINK_WIDTH <": None,  # the PCIe comparison
+            "MAX_LINK_WIDTH": 16.0,
             "LINK_WIDTH": None,
             "increase(": [("n1", "3", 240.0)],
             "SM_CLOCK": 1.0,

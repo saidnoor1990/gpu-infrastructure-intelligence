@@ -22,7 +22,7 @@ flowchart LR
 | `prometheus.py` | Sends queries. Refuses to read the simulator's ground truth |
 | `rules/ecc_correctable.py` | The reasoning for one fault type |
 | `rules/gpu_missing.py` | Fewer GPUs than inventory expects |
-| `rules/pcie_link.py` | PCIe link narrower than x16 |
+| `rules/pcie_link.py` | PCIe link narrower than the GPU supports |
 | `engine.py` | Runs all rules and records what could not be checked |
 | `models.py` | Keeps measured evidence and possible causes in separate fields |
 | `report.py` | Prints the result |
@@ -48,14 +48,16 @@ A lost GPU is identified by UUID, because index numbers can shift after a reboot
 
 ## Design decision: expected PCIe width
 
-The PCIe rule compares each link with a fixed value, 16 lanes, not with other GPUs of the same model.
+This rule changed after meeting real hardware.
 
-| | Fixed x16 (chosen) | Compare with peers |
+| Version | Rule | Problem |
 |---|---|---|
-| Every GPU degraded at once | caught | missed |
-| Hardware that uses x8 on purpose | false alarm until configured | no alarm |
+| 1 | Fewer than 16 lanes | A healthy RTX 4060 has 8 by design and would be reported as broken |
+| 2 | Fewer lanes than **this GPU's own maximum** | None found so far; one known gap below |
 
-The Prometheus alert `GPUPCIeWidthDegraded` uses the peer comparison, so the two cover each other's gap.
+`nvidia-smi` on a real RTX 4060 Laptop GPU showed `width.current 8, width.max 8`. Comparing the two fits both that card and an H100, and still works when every GPU in a server is degraded.
+
+**Known gap.** The maximum describes what the GPU *and the system* can do together. A 16-lane card in an 8-lane slot may report a maximum of 8 and look healthy. Catching that needs an expected value from inventory.
 
 ## Why customer is a label from service discovery
 

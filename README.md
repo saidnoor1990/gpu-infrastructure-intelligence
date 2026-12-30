@@ -55,6 +55,10 @@ The [Phase 1 guide](docs/phase-1-guide.md) walks through this step by step.
 
 In Grafana, open **Fleet Map** for all 128 GPUs, one row per server, grouped by simulated customer. Change the customers in `.env` with `GII_CUSTOMERS=Name:nodes:subnet,Name:nodes:subnet`. The names are invented and do not refer to real companies.
 
+## One real GPU
+
+Most of the fleet is simulated, so the project was also pointed at [one real GPU](docs/real-gpu.md), an RTX 4060 Laptop. It immediately showed that an early diagnostic rule was wrong.
+
 ## Real Kubernetes lab
 
 ![Grafana dashboard of the lab cluster: 16 of 16 pretend GPUs in use and one pod waiting](docs/images/kubernetes-cluster.png)

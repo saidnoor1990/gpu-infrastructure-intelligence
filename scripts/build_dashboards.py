@@ -294,7 +294,26 @@ def kubernetes():
     return d
 
 
+def real_gpu():
+    d = Dashboard("gii-real-gpu", "Real GPU (this PC, not simulated)")
+    m = "gii_real_gpu_"
+    d.stat("Temperature", f"{m}temperature_celsius", "celsius", steps((AMBER, 80), (RED, 87)))
+    d.stat("Power", f"{m}power_watts", "watt")
+    d.stat("Busy", f"{m}utilization_ratio", "percentunit")
+    d.stat("Speed", f"{m}sm_clock_hertz", "hertz")
+    d.stat("PCIe lanes in use", f"{m}pcie_link_width")
+    d.stat("PCIe lanes missing", f"{m}pcie_link_width_max - {m}pcie_link_width",
+           thresholds=steps((RED, 1)), desc="Compared with the most this GPU and PC support.")
+    gpu = "GPU {{gpu}}"
+    d.graph("Temperature", [(f"{m}temperature_celsius", gpu)], "celsius")
+    d.graph("Power", [(f"{m}power_watts", gpu)], "watt", min=0)
+    d.graph("Busy", [(f"{m}utilization_ratio", gpu)], "percentunit", min=0, max=1)
+    d.graph("Speed", [(f"{m}sm_clock_hertz", gpu)], "hertz", min=0)
+    d.graph("Memory in use", [(f"{m}memory_used_bytes", gpu)], "bytes", w=24, h=6, min=0)
+    return d
+
+
 if __name__ == "__main__":
-    for dashboard in (fleet(), fleet_map(), kubernetes(), node()):
+    for dashboard in (fleet(), fleet_map(), kubernetes(), node(), real_gpu()):
         dashboard.save("--check" in sys.argv)
     print("dashboards ok")

@@ -123,8 +123,8 @@ FAULTS = {
         "GPU's connection to the server runs at half width",
         "PCIe connects the GPU to the rest of the server. It should use 16 lanes and drops to 8.",
         "The GPU computes at full speed but loads data more slowly. Light jobs may not notice.",
-        "GPU speed stays normal, which rules out heat and power. Compare the width with 16, not"
-        " only with neighbours: if a whole server is degraded, the neighbours are wrong too.",
+        "GPU speed stays normal, which rules out heat and power. Compare the width with the"
+        " most that GPU supports. Neighbours can be wrong too, and some cards use 8 by design.",
         ("nvidia-smi --query-gpu=index,pcie.link.width.current,pcie.link.width.max --format=csv",
          "lspci -vv | grep -E 'LnkCap|LnkSta'"),
         [("Lanes in use", *pair(D + "PCIE_LINK_WIDTH"), 1),

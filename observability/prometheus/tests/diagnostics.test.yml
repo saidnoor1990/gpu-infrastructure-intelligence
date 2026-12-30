@@ -1,0 +1,21 @@
+# Checks queries used by the diagnostic engine against Prometheus itself.
+rule_files: []
+evaluation_interval: 5s
+tests:
+  - name: PCIe width is judged against each GPU's own maximum
+    interval: 5s
+    input_series:
+      # A healthy RTX 4060: 8 lanes by design.
+      - {series: 'DCGM_FI_DEV_PCIE_LINK_WIDTH{node="pc",gpu="0"}', values: '8x5'}
+      - {series: 'DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH{node="pc",gpu="0"}', values: '8x5'}
+      # A 16-lane GPU that dropped to 8.
+      - {series: 'DCGM_FI_DEV_PCIE_LINK_WIDTH{node="n1",gpu="2"}', values: '8x5'}
+      - {series: 'DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH{node="n1",gpu="2"}', values: '16x5'}
+      # An exporter that does not publish the maximum: falls back to 16.
+      - {series: 'DCGM_FI_DEV_PCIE_LINK_WIDTH{node="old",gpu="0"}', values: '8x5'}
+    promql_expr_test:
+      - expr: DCGM_FI_DEV_PCIE_LINK_WIDTH < DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH or (DCGM_FI_DEV_PCIE_LINK_WIDTH unless DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH) < 16
+        eval_time: 10s
+        exp_samples:
+          - {labels: 'DCGM_FI_DEV_PCIE_LINK_WIDTH{node="n1",gpu="2"}', value: 8}
+          - {labels: 'DCGM_FI_DEV_PCIE_LINK_WIDTH{node="old",gpu="0"}', value: 8}

@@ -321,6 +321,10 @@
    "type": "gauge",
    "source": "dcgm-exporter 4.10.0"
   },
+  "DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH": {
+   "type": "gauge",
+   "source": "dcgm_fields.h (custom CSV needed)"
+  },
   "DCGM_FI_DEV_PCIE_REPLAY_TOTAL": {
    "type": "counter",
    "source": "dcgm-exporter 4.10.0"

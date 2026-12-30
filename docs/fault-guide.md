@@ -332,7 +332,7 @@ PCIe connects the GPU to the rest of the server. It should use 16 lanes and drop
 
 **Why it matters.** The GPU computes at full speed but loads data more slowly. Light jobs may not notice.
 
-**How to tell it apart.** GPU speed stays normal, which rules out heat and power. Compare the width with 16, not only with neighbours: if a whole server is degraded, the neighbours are wrong too.
+**How to tell it apart.** GPU speed stays normal, which rules out heat and power. Compare the width with the most that GPU supports. Neighbours can be wrong too, and some cards use 8 by design.
 
 **Try it.**
 

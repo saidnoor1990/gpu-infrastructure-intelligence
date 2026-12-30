@@ -8,20 +8,25 @@ from collections import Counter
 from ..models import Command, Evidence, Finding, Hypothesis, Severity
 from ..prometheus import Prometheus, Sample
 
-# Design choice: a fixed number, not a comparison with other GPUs. It still works when every GPU
-# is degraded at once. The cost: hardware that uses x8 on purpose needs a different value.
-EXPECTED_LANES = 16
+# Each GPU is compared with the maximum it reports for itself. The first version used a fixed 16,
+# which would have called a healthy RTX 4060 (x8 by design) broken. The fixed number remains only
+# for exporters that do not publish the maximum.
+FALLBACK_LANES = 16
 
 WINDOW = "2m"
 WIDTH = "DCGM_FI_DEV_PCIE_LINK_WIDTH"
+MAX_WIDTH = "DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH"
 REPLAYS = "DCGM_FI_DEV_PCIE_REPLAY_TOTAL"
 TRAFFIC = "DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND"
 CLOCK = "DCGM_FI_DEV_SM_CLOCK_HERTZ"
 CLOCK_MAX = "DCGM_FI_DEV_SM_MAX_CLOCK_HERTZ"
+# Both metrics come from the same exporter with the same labels, so no `on ()` is needed. Adding
+# one would drop the node and customer labels from the result.
+DEGRADED = f"{WIDTH} < {MAX_WIDTH} or ({WIDTH} unless {MAX_WIDTH}) < {FALLBACK_LANES}"
 
 
 def diagnose(prom: Prometheus) -> list[Finding]:
-    degraded = prom.query(f"{WIDTH} < {EXPECTED_LANES}")
+    degraded = prom.query(DEGRADED)
     affected = Counter(s.labels["node"] for s in degraded)
     return [_finding(prom, s, affected[s.labels["node"]]) for s in degraded]
 
@@ -30,9 +35,14 @@ def _finding(prom: Prometheus, sample: Sample, affected: int) -> Finding:
     node, gpu = sample.labels["node"], sample.labels["gpu"]
     where = f'{{node="{node}",gpu="{gpu}"}}'
     lanes = f"x{sample.value:.0f}"
-    evidence = [Evidence(f"Link is {lanes}, expected x{EXPECTED_LANES}", f"{WIDTH}{where}")]
+    maximum = prom.value(f"{MAX_WIDTH}{where}")
+    expected = f"x{maximum or FALLBACK_LANES:.0f}"
+    evidence = [Evidence(f"Link is {lanes}, this GPU supports {expected}", f"{WIDTH}{where}")]
     ruled_out: list[Evidence] = []
     unknown = ["Which part is at fault. Metrics show the link is narrow, not why."]
+
+    if maximum is None:
+        unknown.append("The GPU's real maximum: not published, so x16 was assumed.")
 
     # Is data being re-sent? That points to a poor signal rather than a settings problem.
     query = f"increase({REPLAYS}{where}[{WINDOW}])"
@@ -63,7 +73,8 @@ def _finding(prom: Prometheus, sample: Sample, affected: int) -> Finding:
     else:
         ruled_out.append(Evidence(f"Slow GPU core: SM clock is at {clock:.0%}", query))
 
-    query = f'count({WIDTH}{{node="{node}"}} < {EXPECTED_LANES})'
+    here = f'{{node="{node}"}}'
+    query = f"count({WIDTH}{here} < {MAX_WIDTH}{here})"
     if affected > 1:
         evidence.append(Evidence(f"{affected} GPUs on {node} are affected", query))
         hypotheses = [
@@ -77,7 +88,7 @@ def _finding(prom: Prometheus, sample: Sample, affected: int) -> Finding:
         hypotheses = [
             Hypothesis(
                 "The link negotiated badly at boot",
-                "After draining, power-cycle the node and see whether it returns to x16",
+                f"After draining, power-cycle the node and see whether it returns to {expected}",
             ),
             Hypothesis(
                 "A bad connection: seating, dirt, or a damaged connector or riser",
@@ -97,7 +108,7 @@ def _finding(prom: Prometheus, sample: Sample, affected: int) -> Finding:
         severity=Severity.WARNING,
         node=node,
         customer=sample.labels.get("customer", "unknown"),
-        summary=f"PCIe link is running at {lanes} instead of x{EXPECTED_LANES}",
+        summary=f"PCIe link is running at {lanes} instead of {expected}",
         why_severity="The GPU works, but data transfers can be slower. It can wait for a ticket.",
         evidence=evidence,
         ruled_out=ruled_out,
@@ -117,7 +128,7 @@ def _finding(prom: Prometheus, sample: Sample, affected: int) -> Finding:
             Command("sudo ipmitool chassis power cycle", "Retrain every link", disruptive=True),
         ],
         validation=[
-            f"{WIDTH}{where} reads {EXPECTED_LANES} after the repair and again after a reboot",
+            f"{WIDTH}{where} reads {expected[1:]} after the repair and again after a reboot",
             f"increase({REPLAYS}{where}[{WINDOW}]) stays at 0 under load",
         ],
     )

@@ -105,6 +105,7 @@ def _add_gpu(out: Exposition, engine: FleetEngine, node: Node, gpu: Gpu) -> None
         ("CLOCKS_EVENT_REASONS", "Current clock event reasons (bitmask).", gpu.clock_event_reasons),
         ("PCIE_LINK_GEN", "Current PCIe link generation.", p.pcie_gen),
         ("PCIE_LINK_WIDTH", "Current PCIe link width in lanes.", gpu.pcie_width),
+        ("PCIE_MAX_LINK_WIDTH", "Maximum PCIe link width in lanes.", p.pcie_width),
         (
             "NVLINK_THROUGHPUT_BYTES_PER_SECOND",
             "Total NVLink throughput in bytes per second.",

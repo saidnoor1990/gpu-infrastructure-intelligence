@@ -1,0 +1,7 @@
+# Optional. Lets Prometheus read scripts/real_gpu_exporter.py running on this PC.
+# Turn on by adding it to COMPOSE_FILE in .env; see docs/real-gpu.md.
+services:
+  prometheus:
+    volumes:
+      - ./real-gpu/prometheus-scrape.yml:/etc/prometheus/scrape.d/real-gpu.yml:ro
+    extra_hosts: ["host.docker.internal:host-gateway"]

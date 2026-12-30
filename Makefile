@@ -30,4 +30,4 @@ lint: ## Lint, format check, types, generated files
 	python3 scripts/build_dashboards.py --check
 rules: ## Check and unit-test Prometheus rules
 	docker compose run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
-	docker compose run --rm --no-deps --entrypoint promtool -v ./observability/prometheus:/work:ro prometheus test rules /work/tests/gpu-fleet.test.yml
+	docker compose run --rm --no-deps --entrypoint promtool -v ./observability/prometheus:/work:ro prometheus test rules /work/tests/gpu-fleet.test.yml /work/tests/diagnostics.test.yml

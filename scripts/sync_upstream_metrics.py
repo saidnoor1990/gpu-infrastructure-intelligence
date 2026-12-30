@@ -24,6 +24,7 @@ SOURCES = {
 HEADER_ONLY = {
     "DCGM_FI_DEV_CLOCKS_EVENT_REASONS": "gauge",
     "DCGM_FI_DEV_ROW_REMAP_PENDING": "gauge",
+    "DCGM_FI_DEV_PCIE_MAX_LINK_WIDTH": "gauge",
 }
 OUTPUT = Path(__file__).parents[1] / "contracts" / "upstream-metrics.json"
 

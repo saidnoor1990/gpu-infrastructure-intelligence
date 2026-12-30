@@ -44,9 +44,9 @@ CASES = {
     ("firmware_mismatch", "sim-gpu-12", None): {("FirmwareDrift", "sim-gpu-12", "")},
 }
 failures = 0
-# The optional Kubernetes add-on is not part of the simulated fleet.
-FLEET_UP = 'count(up{job!="kubernetes"} == 1)'
-KUBERNETES = "gii-kubernetes"
+# Optional add-ons are not part of the simulated fleet. Dashboard -> the job that feeds it.
+ADDONS = {"gii-kubernetes": "kubernetes", "gii-real-gpu": "real-gpu"}
+FLEET_UP = 'count(up{job!~"kubernetes|real-gpu"} == 1)'
 
 
 def report(ok: bool, name: str, detail: str = "") -> None:
@@ -74,7 +74,7 @@ def scalar(expr: str) -> float:
 def firing() -> set:
     return {
         (m["alertname"], m.get("node", ""), m.get("gpu") or m.get("device", ""))
-        for m in (r["metric"] for r in query('ALERTS{alertstate="firing",job!="kubernetes"}'))
+        for m in (r["metric"] for r in query('ALERTS{alertstate="firing",job!~"kubernetes|real-gpu"}'))
     }
 
 
@@ -96,7 +96,7 @@ def check_baseline() -> None:
     # Wait: a GPU that was just restored only shows up after the next scrape.
     ok, _ = wait(lambda: scalar("count(DCGM_FI_DEV_GPU_TEMP_CELSIUS)") == 128, 60)
     report(ok, "128 GPUs visible", f"{scalar('count(DCGM_FI_DEV_GPU_TEMP_CELSIUS)'):.0f}")
-    unmarked = query('{__name__=~"DCGM_.+|node_infiniband_.+|gii_.+",simulated!="true"}')
+    unmarked = query('{__name__=~"DCGM_.+|node_infiniband_.+|gii_.+",simulated!="true",job!="real-gpu"}')
     report(not unmarked, "every hardware series is labelled simulated")
     ok, _ = wait(lambda: not firing(), 180)
     report(ok, "no alerts on a healthy fleet", str(sorted(firing())) if not ok else "")
@@ -104,8 +104,9 @@ def check_baseline() -> None:
 
 def check_dashboards() -> None:
     for path in sorted((ROOT / "observability/grafana/dashboards").glob("*.json")):
-        if path.stem == KUBERNETES and not query('up{job="kubernetes"} == 1'):
-            print(f"SKIP  {path.stem}: cluster not connected")
+        addon = ADDONS.get(path.stem)
+        if addon and not query(f'up{{job="{addon}"}} == 1'):
+            print(f"SKIP  {path.stem}: {addon} is not connected")
             continue
         empty = []
         total = 0
@@ -162,7 +163,7 @@ def check_grafana() -> None:
         health = get(f"{GRAFANA}/api/datasources/uid/prometheus/health", headers=auth)
         report(health.get("status") == "OK", "Grafana can query Prometheus")
         found = {d["uid"] for d in get(f"{GRAFANA}/api/search?tag=gii", headers=auth)}
-        report(found == {"gii-fleet", KUBERNETES, "gii-map", "gii-node"}, "all 4 dashboards provisioned", str(found))
+        report(found == {"gii-fleet", "gii-map", "gii-node", *ADDONS}, "all 5 dashboards provisioned", str(found))
     except (urllib.error.URLError, OSError) as e:
         report(False, "Grafana reachable", str(e))
 
@@ -177,7 +178,10 @@ if __name__ == "__main__":
             get(url)
         except (urllib.error.URLError, OSError) as e:
             sys.exit(f"FAIL  {name} not reachable at {url}: {e}")
-    clear_all()
+    if clear_all():
+        # An alert for a fault that was just cleared can still fire late. Let it pass first.
+        print("cleared leftover faults; waiting 20s", flush=True)
+        time.sleep(20)
     check_baseline()
     if not skip:
         check_grafana()

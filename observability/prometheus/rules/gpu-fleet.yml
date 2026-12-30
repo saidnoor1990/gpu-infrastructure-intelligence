@@ -86,7 +86,8 @@ groups:
   - name: node
     rules:
       - alert: TelemetryTargetDown
-        expr: up == 0
+        # The real-GPU collector on a PC is started by hand, so it being off is not an incident.
+        expr: up{job!="real-gpu"} == 0
         for: 30s
         labels: {severity: critical}
         annotations:
