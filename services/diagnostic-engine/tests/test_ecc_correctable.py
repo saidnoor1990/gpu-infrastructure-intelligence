@@ -18,7 +18,8 @@ def test_no_live_errors_means_no_finding():
     report = run(FakePrometheus(**{"increase(": None}))
     assert report.findings == []
     assert report.blind_spots == []
-    assert "Rules run: ecc_correctable" in render(report)
+    assert "ecc_correctable" in render(report)
+    assert "Rules run:" in render(report)
 
 
 @pytest.mark.parametrize("signal", ["ECC_DBE", "REMAP_FAILED"])
@@ -62,6 +63,7 @@ def test_broken_rule_is_a_blind_spot():
 def test_dead_exporter_is_a_blind_spot():
     report = run(FakePrometheus(**{"increase(": None, "up{": 0.0}))
     assert "GPU state unknown" in report.blind_spots[0]
+    assert render(report).startswith("INCOMPLETE")
     assert "COULD NOT CHECK" in render(report)
 
 

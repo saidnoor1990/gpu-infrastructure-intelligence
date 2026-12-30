@@ -8,7 +8,11 @@ def render(report: Report) -> str:
     for f in report.findings:
         lines += _finding(f)
     if not report.findings:
-        lines.append("No active faults found by the rules that ran.")
+        lines.append(
+            "INCOMPLETE: no faults found, but some checks could not run."
+            if report.blind_spots
+            else "No active faults found by the rules that ran."
+        )
     lines.append(
         f"Rules run: {', '.join(report.rules_run) or 'none'}. Other faults are not checked."
     )

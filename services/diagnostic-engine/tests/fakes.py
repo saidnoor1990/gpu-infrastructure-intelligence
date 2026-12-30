@@ -9,6 +9,7 @@ class FakePrometheus(Prometheus):
 
     def __init__(self, **changes):
         self.answers = {
+            "group_left": None,  # the missing-GPU comparison
             "node_info": 1.0,
             "count(": 1,
             "PCIE_REPLAY": 0.0,

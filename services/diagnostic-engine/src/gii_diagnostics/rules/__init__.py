@@ -4,10 +4,11 @@ from collections.abc import Callable
 
 from ..models import Finding
 from ..prometheus import Prometheus
-from . import ecc_correctable, pcie_link
+from . import ecc_correctable, gpu_missing, pcie_link
 
 Rule = Callable[[Prometheus], list[Finding]]
 RULES: dict[str, Rule] = {
+    "gpu_missing": gpu_missing.diagnose,
     "ecc_correctable": ecc_correctable.diagnose,
     "pcie_link": pcie_link.diagnose,
 }

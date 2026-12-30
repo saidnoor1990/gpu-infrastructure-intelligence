@@ -21,6 +21,7 @@ flowchart LR
 |---|---|
 | `prometheus.py` | Sends queries. Refuses to read the simulator's ground truth |
 | `rules/ecc_correctable.py` | The reasoning for one fault type |
+| `rules/gpu_missing.py` | Fewer GPUs than inventory expects |
 | `rules/pcie_link.py` | PCIe link narrower than x16 |
 | `engine.py` | Runs all rules and records what could not be checked |
 | `models.py` | Keeps measured evidence and possible causes in separate fields |
@@ -34,6 +35,16 @@ flowchart LR
 - **Read-only.** The engine prints commands and never runs them. Disruptive ones are marked.
 
 After a fault stops, the finding can stay for up to two minutes, until the window has passed.
+
+## Design decision: missing or unknown?
+
+| What we see | What the engine says |
+|---|---|
+| Exporter answers, 7 of 8 GPUs | `CRITICAL`: 1 of 8 GPUs not reporting |
+| Exporter answers, 0 of 8 GPUs | `CRITICAL`: 8 of 8, look for a shared cause |
+| Exporter does not answer | `COULD NOT CHECK`: GPU state unknown |
+
+A lost GPU is identified by UUID, because index numbers can shift after a reboot.
 
 ## Design decision: expected PCIe width
 

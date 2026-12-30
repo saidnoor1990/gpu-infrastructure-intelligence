@@ -1,8 +1,8 @@
 # GPU Infrastructure Intelligence
 
-Monitoring and diagnostics for GPU fleets, built in phases. Phase 1 is a simulated fleet of 16 nodes and 128 GPUs with 11 injectable faults, monitored by Prometheus and Grafana.
+Monitoring and diagnostics for GPU fleets. It simulates 16 nodes and 128 GPUs with 11 injectable faults, watches them with Prometheus and Grafana, and explains what it finds with evidence. A real Kubernetes lab runs alongside it.
 
-> **All telemetry in this repository is simulated.** Every hardware series carries `simulated="true"`, and nothing here can reach or change real hardware.
+> **All GPU fleet telemetry here is simulated.** Every hardware series carries `simulated="true"`, and nothing here can reach or change real hardware.
 
 ![ci](../../actions/workflows/ci.yml/badge.svg)
 
@@ -74,7 +74,7 @@ The [Kubernetes lab](docs/kubernetes-lab.md) runs a real three-node cluster with
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Simulator, Prometheus, alert rules, Grafana | Validated 2026-12-30. See [record](docs/validation.md) |
-| 2 | Python diagnostic engine and REST API | In progress: 2 of 11 rules ([guide](docs/phase-2-guide.md)) |
+| 2 | Python diagnostic engine and REST API | In progress: 3 of 11 rules ([guide](docs/phase-2-guide.md)) |
 | 3 | React operations dashboard, Alertmanager | Not started |
 | 4 | Adapters for real DCGM, Redfish and RDMA telemetry | Not started |
 | 5 | Kubernetes, NetBox inventory, Ansible | [Kubernetes lab](docs/kubernetes-lab.md) working. NetBox and Ansible not started |
