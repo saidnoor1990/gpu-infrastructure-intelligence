@@ -1,0 +1,69 @@
+# Optional. NetBox: the record of which servers should exist.
+# Turn on with `python3 scripts/netbox.py setup`; see docs/netbox.md.
+# Based on the official netbox-docker 5.1.2 setup, reduced for one PC: no background worker and one
+# Valkey instead of two.
+services:
+  netbox:
+    image: ${NETBOX_IMAGE:-netboxcommunity/netbox:v4.7-5.1.2}
+    environment:
+      DB_HOST: netbox-db
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${NETBOX_DB_PASSWORD:?run "python3 scripts/netbox.py setup" first}
+      REDIS_HOST: netbox-valkey
+      REDIS_PASSWORD: ${NETBOX_VALKEY_PASSWORD:?}
+      SECRET_KEY: ${NETBOX_SECRET_KEY:?}
+      API_TOKEN_PEPPER_1: ${NETBOX_TOKEN_PEPPER:?}
+      SUPERUSER_NAME: admin
+      SUPERUSER_PASSWORD: ${NETBOX_ADMIN_PASSWORD:?}
+      SUPERUSER_API_KEY: ${NETBOX_API_KEY:?}
+      SUPERUSER_API_TOKEN: ${NETBOX_API_TOKEN:?}
+      SKIP_SUPERUSER: "false"
+      ALLOWED_HOSTS: localhost 127.0.0.1
+      BANNER_TOP: SIMULATED LAB. These servers are not real hardware.
+      GRANIAN_WORKERS: "2"
+      CENSUS_REPORTING_ENABLED: "false"  # do not send usage statistics to the vendor
+    ports: ["127.0.0.1:${NETBOX_PORT:-8000}:8080"]
+    depends_on:
+      netbox-db: {condition: service_healthy}
+      netbox-valkey: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "/opt/netbox/health.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10m  # the first start creates every database table
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # No published ports: only NetBox can reach the database and the cache.
+  netbox-db:
+    image: ${NETBOX_DB_IMAGE:-postgres:18-alpine}
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${NETBOX_DB_PASSWORD:?}
+    volumes: ["netbox-db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -t 2 -d netbox -U netbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  netbox-valkey:
+    image: ${NETBOX_VALKEY_IMAGE:-valkey/valkey:9.1-alpine}
+    environment:
+      REDIS_PASSWORD: ${NETBOX_VALKEY_PASSWORD:?}
+    command: ["sh", "-c", 'exec valkey-server --save "" --requirepass "$$REDIS_PASSWORD"']
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" valkey-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  netbox-db:

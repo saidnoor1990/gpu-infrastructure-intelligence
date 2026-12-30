@@ -95,7 +95,7 @@ The [troubleshooting log](docs/troubleshooting-log.md) covers the real problems 
 | 2 | Python diagnostic engine and REST API | In progress: 4 of 11 rules ([guide](docs/phase-2-guide.md)) |
 | 3 | React operations dashboard, Alertmanager | Not started |
 | 4 | Adapters for real DCGM, Redfish and RDMA telemetry | Not started |
-| 5 | Kubernetes, NetBox inventory, Ansible | [Kubernetes lab](docs/kubernetes-lab.md) working. NetBox and Ansible not started |
+| 5 | Kubernetes, NetBox inventory, Ansible | [Kubernetes lab](docs/kubernetes-lab.md) working. [NetBox](docs/netbox.md) in progress: servers, optics, cabling and comparison. Ansible not started |
 
 ## Development
 
