@@ -1,0 +1,733 @@
+{
+ "sources": {
+  "dcgm": "https://raw.githubusercontent.com/NVIDIA/dcgm-exporter/4.10.0/etc/default-counters.csv",
+  "header": "https://raw.githubusercontent.com/NVIDIA/DCGM/master/dcgmlib/dcgm_fields.h",
+  "node": "https://raw.githubusercontent.com/prometheus/node_exporter/v1.13.1/collector/infiniband_linux.go"
+ },
+ "metrics": {
+  "DCGM_FI_DEV_BAR1_CAPACITY_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_BAR1_FREE_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_BAR1_USED_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_BOARD_POWER_LIMIT_ENFORCED_WATTS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_BOARD_POWER_LIMIT_REQUESTED_WATTS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_BOARD_POWER_WATTS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_C2C_MAX_BANDWIDTH_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_CLOCKS_EVENT_REASONS": {
+   "type": "gauge",
+   "source": "dcgm_fields.h (custom CSV needed)"
+  },
+  "DCGM_FI_DEV_DEC_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ECC_DBE_AGG_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ECC_DBE_VOL_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ECC_SBE_AGG_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ECC_SBE_VOL_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ENC_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FABRIC_HEALTH_SUMMARY": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FABRIC_MANAGER_STATUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FAN_SPEED_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FB_CAPACITY_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FB_FREE_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FB_RESERVED_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_FB_USED_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_APP_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_BASE_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_ENERGY_JOULES_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_LIMIT_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_LOW_UTIL_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_MAX_OP_TEMP_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_POWER_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_PSTATE": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_RELIABILITY_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_SYNC_BOOST_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_TEMP_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_TEMP_MARGIN_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_TEMP_SHUTDOWN_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_TEMP_SLOWDOWN_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_THERMAL_THROTTLE_SECONDS_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_GPU_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_MEMORY_APP_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_MEMORY_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_MEMORY_MAX_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_MEMORY_MAX_OP_TEMP_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_MEMORY_TEMP_CELSIUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_MEMORY_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_CRC_DATA_ERROR_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_CRC_ERROR_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_CRC_FLIT_ERROR_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_PPCNT_RECOVERY_LAST_GAP_SECONDS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_RECOVERY_ERROR_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_RECOVERY_EVENT_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_RECOVERY_FAILED_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_RECOVERY_SUCCESSFUL_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_RECOVERY_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_REPLAY_ERROR_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_REPLAY_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L0_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L10_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L11_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L12_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L13_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L14_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L15_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L16_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L17_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L1_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L2_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L3_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L4_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L5_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L6_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L7_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L8_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_NVLINK_THROUGHPUT_L9_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PAGE_RETIRED_DBE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PAGE_RETIRED_PENDING": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PAGE_RETIRED_SBE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PCIE_CORRECTABLE_ERROR_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PCIE_LINK_GEN": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PCIE_LINK_WIDTH": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_PCIE_REPLAY_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ROW_REMAP_CORRECTABLE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ROW_REMAP_FAILED": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_ROW_REMAP_PENDING": {
+   "type": "gauge",
+   "source": "dcgm_fields.h (custom CSV needed)"
+  },
+  "DCGM_FI_DEV_ROW_REMAP_UNCORRECTABLE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_SM_APP_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_SM_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_SM_MAX_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_VGPU_FB_USED_BYTES": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_VGPU_LICENSE_STATUS": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_VIDEO_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_VIDEO_MAX_CLOCK_HERTZ": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_DEV_XID_ERROR": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_DFMA_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_DMMA_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_DRAM_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_FP16_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_FP16_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_FP32_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_FP32_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_FP64_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_FP64_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_HMMA_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_IMMA_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_INT_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_MMA_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_NVLINK_RX_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_NVLINK_TX_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_PCIE_RX_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_PCIE_RX_BYTES_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_PCIE_TX_BYTES_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_SM_CYCLES_ACTIVE_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_SM_CYCLES_ELAPSED_TOTAL": {
+   "type": "counter",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_SM_OCCUPANCY_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_SM_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "DCGM_FI_PROF_TENSOR_UTIL_RATIO": {
+   "type": "gauge",
+   "source": "dcgm-exporter 4.10.0"
+  },
+  "node_infiniband_duplicate_requests_packets_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_excessive_buffer_overrun_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_implied_nak_seq_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_info": {
+   "type": "gauge",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_data_received_bytes_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_data_transmitted_bytes_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_multicast_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_multicast_packets_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_packets_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_unicast_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_legacy_unicast_packets_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_lifespan_seconds": {
+   "type": "gauge",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_link_downed_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_link_error_recovery_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_local_ack_timeout_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_local_link_integrity_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_multicast_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_multicast_packets_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_np_cnp_packets_sent_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_np_ecn_marked_roce_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_out_of_buffer_drops_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_out_of_sequence_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_packet_sequence_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_physical_state_id": {
+   "type": "gauge",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_constraint_errors_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_constraint_errors_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_data_received_bytes_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_data_transmitted_bytes_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_discards_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_discards_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_errors_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_packets_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_receive_remote_physical_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_receive_switch_relay_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_port_transmit_wait_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rate_bytes_per_second": {
+   "type": "gauge",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_req_cqes_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_req_cqes_flush_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_req_remote_access_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_req_remote_invalid_request_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_resp_cqes_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_resp_cqes_flush_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_resp_local_length_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_resp_remote_access_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rnr_nak_retry_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_roce_adp_retransmits_timeout_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_roce_adp_retransmits_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_roce_slow_restart_cnps_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_roce_slow_restart_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_roce_slow_restart_used_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rp_cnp_ignored_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rp_cnp_packets_handled_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rx_atomic_requests_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rx_dct_connect_requests_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rx_icrc_encapsulated_errors_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rx_read_requests_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_rx_write_requests_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_state_id": {
+   "type": "gauge",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_symbol_error_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_unicast_packets_received_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_unicast_packets_transmitted_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  },
+  "node_infiniband_vl15_dropped_total": {
+   "type": "counter",
+   "source": "node_exporter v1.13.1"
+  }
+ }
+}

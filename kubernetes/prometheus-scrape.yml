@@ -1,0 +1,6 @@
+scrape_configs:
+  - job_name: kubernetes
+    static_configs:
+      # kind names each node's container, and Docker's DNS resolves it on the shared network.
+      - targets: ["gii-control-plane:30080"]
+        labels: {cluster: kind-gii}

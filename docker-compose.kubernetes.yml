@@ -1,0 +1,11 @@
+# Optional. Joins Prometheus to the kind cluster's network and adds one scrape job.
+# Turn on by setting COMPOSE_FILE in .env; see docs/kubernetes-lab.md.
+services:
+  prometheus:
+    networks: [default, kind]
+    volumes:
+      - ./kubernetes/prometheus-scrape.yml:/etc/prometheus/scrape.d/kubernetes.yml:ro
+
+networks:
+  kind:
+    external: true  # created by kind, so the cluster must exist first

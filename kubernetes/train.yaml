@@ -1,0 +1,19 @@
+# Pretend training jobs. Five jobs x 4 GPUs = 20, more than the 16 in the lab, so one waits.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: train
+spec:
+  replicas: 5
+  selector:
+    matchLabels: {app: train}
+  template:
+    metadata:
+      labels: {app: train}
+    spec:
+      containers:
+      - name: train
+        image: nginx
+        resources:
+          limits:
+            nvidia.com/gpu: 4

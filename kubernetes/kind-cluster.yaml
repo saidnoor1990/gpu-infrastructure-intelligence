@@ -1,0 +1,15 @@
+# kind create cluster --config kubernetes/kind-cluster.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: gii
+networking:
+  podSubnet: "10.60.0.0/16"
+  serviceSubnet: "10.70.0.0/16"
+nodes:
+- role: control-plane
+- role: worker
+  labels:
+    customer: hyperscale
+- role: worker
+  labels:
+    customer: falcon

@@ -1,0 +1,61 @@
+# promtool test rules observability/prometheus/tests/gpu-fleet.test.yml
+rule_files: [../rules/gpu-fleet.yml]
+evaluation_interval: 5s
+tests:
+  - name: a dead exporter is not reported as missing GPUs
+    interval: 5s
+    input_series:
+      - {series: 'gii_inventory_expected_gpus{node="n1"}', values: '8x24'}
+      - {series: 'up{job="dcgm",node="n1",instance="n1"}', values: '0x24'}
+    alert_rule_test:
+      - {eval_time: 1m, alertname: GPUMissing, exp_alerts: []}
+      - eval_time: 1m
+        alertname: TelemetryTargetDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: dcgm, node: n1, instance: n1}
+            exp_annotations: {summary: dcgm on n1 cannot be scraped; its state is unknown}
+
+  - name: an exporter that answers with zero GPUs is reported
+    interval: 5s
+    input_series:
+      - {series: 'gii_inventory_expected_gpus{node="n1",customer="Acme"}', values: '8x24'}
+      - {series: 'up{job="dcgm",node="n1",instance="n1",customer="Acme"}', values: '1x24'}
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: GPUMissing
+        exp_alerts:
+          - exp_labels: {severity: critical, node: n1, customer: Acme}
+            exp_annotations: {summary: "n1: 8 expected GPU(s) not reporting"}
+
+  - name: power brake bit is decoded from the mask
+    interval: 5s
+    input_series:
+      - {series: 'DCGM_FI_DEV_CLOCKS_EVENT_REASONS{node="n1",gpu="0"}', values: '136x24'} # 0x80|0x08
+      - {series: 'DCGM_FI_DEV_CLOCKS_EVENT_REASONS{node="n1",gpu="1"}', values: '104x24'} # 0x40|0x20|0x08
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: GPUHardwarePowerBrake
+        exp_alerts:
+          - exp_labels: {severity: critical, node: n1, gpu: "0"}
+            exp_annotations: {summary: "n1 GPU 0: hardware power brake asserted"}
+
+  - name: throttling at the normal power limit is not an alert
+    interval: 5s
+    input_series:
+      - {series: 'DCGM_FI_DEV_GPU_POWER_THROTTLE_SECONDS_TOTAL{node="n1",gpu="0",modelName="m"}', values: '0+5x24'}
+      - {series: 'DCGM_FI_DEV_GPU_POWER_THROTTLE_SECONDS_TOTAL{node="n1",gpu="1",modelName="m"}', values: '0+5x24'}
+      - {series: 'DCGM_FI_DEV_BOARD_POWER_LIMIT_ENFORCED_WATTS{node="n1",gpu="0",modelName="m"}', values: '700x24'}
+      - {series: 'DCGM_FI_DEV_BOARD_POWER_LIMIT_ENFORCED_WATTS{node="n1",gpu="1",modelName="m"}', values: '300x24'}
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: GPUPowerCapped
+        exp_alerts:
+          - exp_labels: {severity: warning, node: n1, gpu: "1", modelName: m}
+            exp_annotations: {summary: "n1 GPU 1: power throttled with a limit below its peers"}
+
+  - name: an ECC counter reset is not a new error
+    interval: 5s
+    input_series:
+      - {series: 'DCGM_FI_DEV_ECC_DBE_VOL_TOTAL{node="n1",gpu="0"}', values: '1x40 0x40'}
+    alert_rule_test:
+      - {eval_time: 3m30s, alertname: GPUUncorrectableECC, exp_alerts: []}

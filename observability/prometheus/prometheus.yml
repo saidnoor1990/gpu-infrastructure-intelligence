@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 5s      # short for the lab; 15-30s is more usual in production
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+  external_labels:
+    environment: simulation
+
+# Optional jobs. The folder is empty unless an add-on such as Kubernetes mounts a file in it.
+scrape_config_files:
+  - /etc/prometheus/scrape.d/*.yml
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  # One target per node per source, listed by the simulator. Swapping a job to real hardware
+  # means changing its service discovery here, not the rules or dashboards.
+  - job_name: dcgm
+    http_sd_configs:
+      - url: http://telemetry-simulator:9500/sd/dcgm
+        refresh_interval: 30s
+
+  - job_name: node
+    http_sd_configs:
+      - url: http://telemetry-simulator:9500/sd/node
+        refresh_interval: 30s
+
+  - job_name: bmc
+    http_sd_configs:
+      - url: http://telemetry-simulator:9500/sd/bmc
+        refresh_interval: 30s
+
+  - job_name: inventory
+    metrics_path: /metrics/inventory
+    static_configs:
+      - targets: ["telemetry-simulator:9500"]
+        labels: {telemetry_source: simulator}
+
+  # Holds ground truth about injected faults. Alerts and diagnostics must not use this job.
+  - job_name: simulator
+    static_configs:
+      - targets: ["telemetry-simulator:9500"]
+        labels: {telemetry_source: simulator}
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

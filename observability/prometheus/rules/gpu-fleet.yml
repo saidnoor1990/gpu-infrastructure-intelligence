@@ -1,0 +1,121 @@
+# Windows and `for` values are short so the lab responds in seconds. Lengthen them for real use.
+# Annotations describe what was observed. They do not claim a root cause.
+groups:
+  - name: gpu
+    rules:
+      - alert: GPUMissing
+        # Absence needs something to compare with, hence inventory. The `or` branch covers a node
+        # whose exporter answers but reports no GPUs. A dead exporter is TelemetryTargetDown.
+        # group_left keeps the customer label, which plain `on (node)` would drop.
+        expr: |
+          max by (node, customer) (gii_inventory_expected_gpus)
+            - on (node) group_left () (
+              count by (node) (DCGM_FI_DEV_GPU_TEMP_CELSIUS)
+              or on (node) (0 * (up{job="dcgm"} == 1))
+            ) > 0
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.node }}: {{ $value }} expected GPU(s) not reporting"
+
+      - alert: GPUThermalThrottling
+        # The seconds counter catches throttling that starts and stops between two scrapes.
+        expr: rate(DCGM_FI_DEV_GPU_THERMAL_THROTTLE_SECONDS_TOTAL[1m]) > 0.1
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: thermally throttled {{ $value | humanizePercentage }} of the last minute"
+
+      - alert: GPUPowerCapped
+        # A healthy GPU at full load can touch its normal limit, so this also requires a limit
+        # below that of other GPUs of the same model.
+        expr: |
+          rate(DCGM_FI_DEV_GPU_POWER_THROTTLE_SECONDS_TOTAL[1m]) > 0.1
+            and DCGM_FI_DEV_BOARD_POWER_LIMIT_ENFORCED_WATTS
+              < on (modelName) group_left ()
+                max by (modelName) (DCGM_FI_DEV_BOARD_POWER_LIMIT_ENFORCED_WATTS)
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: power throttled with a limit below its peers"
+
+      - alert: GPUHardwarePowerBrake
+        # PromQL has no bitwise AND. floor(x / 128) % 2 isolates bit 0x80.
+        expr: floor(DCGM_FI_DEV_CLOCKS_EVENT_REASONS / 128) % 2 == 1
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: hardware power brake asserted"
+
+      - alert: GPUCorrectableECCRate
+        expr: increase(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL[2m]) > 20
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: {{ $value | humanize }} correctable ECC errors in 2m"
+
+      - alert: GPUUncorrectableECC
+        expr: increase(DCGM_FI_DEV_ECC_DBE_VOL_TOTAL[2m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: new uncorrectable ECC error"
+
+      - alert: GPURowRemapPending
+        expr: DCGM_FI_DEV_ROW_REMAP_PENDING == 1
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: row remap pending until the GPU is reset"
+
+      - alert: GPUNVLinkErrors
+        expr: increase(DCGM_FI_DEV_NVLINK_CRC_ERROR_TOTAL[2m]) > 10
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: {{ $value | humanize }} NVLink CRC errors in 2m"
+
+      - alert: GPUPCIeWidthDegraded
+        # Width only. Link generation can drop on an idle GPU as normal power saving.
+        expr: |
+          DCGM_FI_DEV_PCIE_LINK_WIDTH
+            < on (modelName) group_left () max by (modelName) (DCGM_FI_DEV_PCIE_LINK_WIDTH)
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.node }} GPU {{ $labels.gpu }}: PCIe link at x{{ $value }}, below its peers"
+
+  - name: node
+    rules:
+      - alert: TelemetryTargetDown
+        expr: up == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} cannot be scraped; its state is unknown"
+
+      - alert: RDMAPortDown
+        expr: node_infiniband_state_id != 4
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.node }} {{ $labels.device }}: port state {{ $value }}, expected 4 (active)"
+
+      - alert: BMCUnreachable
+        expr: gii_bmc_up == 0
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.node }}: BMC did not answer; hardware health is unknown"
+
+      - alert: PSUUnhealthy
+        expr: gii_bmc_psu_healthy == 0
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.node }}: {{ $labels.psu }} reports unhealthy"
+
+      - alert: FirmwareDrift
+        expr: gii_firmware_info unless on (component, version) gii_inventory_firmware_baseline_info
+        for: 10s
+        labels: {severity: info}
+        annotations:
+          summary: "{{ $labels.node }}: {{ $labels.component }} runs {{ $labels.version }}, not the baseline"
