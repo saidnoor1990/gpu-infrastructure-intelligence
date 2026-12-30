@@ -23,6 +23,7 @@ flowchart LR
 | `rules/ecc_correctable.py` | The reasoning for one fault type |
 | `rules/gpu_missing.py` | Fewer GPUs than inventory expects |
 | `rules/pcie_link.py` | PCIe link narrower than the GPU supports |
+| `rules/thermal.py` | GPU slowing itself down because it is too hot |
 | `engine.py` | Runs all rules and records what could not be checked |
 | `models.py` | Keeps measured evidence and possible causes in separate fields |
 | `report.py` | Prints the result |
@@ -58,6 +59,23 @@ This rule changed after meeting real hardware.
 `nvidia-smi` on a real RTX 4060 Laptop GPU showed `width.current 8, width.max 8`. Comparing the two fits both that card and an H100, and still works when every GPU in a server is degraded.
 
 **Known gap.** The maximum describes what the GPU *and the system* can do together. A 16-lane card in an 8-lane slot may report a maximum of 8 and look healthy. Catching that needs an expected value from inventory.
+
+## Design decision: what counts as overheating
+
+The rule does not use a temperature limit. Safe temperatures differ between GPU models, so a fixed number repeats the PCIe mistake. It asks whether the GPU is **slowing itself down because of heat**, which every model can report. The `GPUThermalThrottling` alert uses the same expression, and a test keeps the two in step.
+
+It then separates explanations that look alike from outside:
+
+| Question | How it is answered |
+|---|---|
+| Is it only working harder? | Compare its power with the other GPUs in the server |
+| Is a power limit slowing it instead? | Read the reason bits the GPU reports |
+| Is the incoming air warm? | Compare the server's inlet with the rest of the fleet |
+| Is it one GPU or the whole server? | Count the affected GPUs |
+
+Hot while drawing *less* power than its neighbours points to heat not being carried away. It does not say which part failed, so that stays under `STILL UNKNOWN`.
+
+**Known gaps.** The inlet check compares servers with each other, so it misses a whole room that is too warm. The neighbour comparison is weak when most GPUs in a server are hot.
 
 ## Why customer is a label from service discovery
 

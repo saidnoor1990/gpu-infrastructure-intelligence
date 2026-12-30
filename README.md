@@ -92,7 +92,7 @@ The [troubleshooting log](docs/troubleshooting-log.md) covers the real problems 
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Simulator, Prometheus, alert rules, Grafana | Validated 2026-12-30. See [record](docs/validation.md) |
-| 2 | Python diagnostic engine and REST API | In progress: 3 of 11 rules ([guide](docs/phase-2-guide.md)) |
+| 2 | Python diagnostic engine and REST API | In progress: 4 of 11 rules ([guide](docs/phase-2-guide.md)) |
 | 3 | React operations dashboard, Alertmanager | Not started |
 | 4 | Adapters for real DCGM, Redfish and RDMA telemetry | Not started |
 | 5 | Kubernetes, NetBox inventory, Ansible | [Kubernetes lab](docs/kubernetes-lab.md) working. NetBox and Ansible not started |
