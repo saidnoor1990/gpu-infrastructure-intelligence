@@ -12,6 +12,9 @@ Real problems hit while building and running this project, in order. Each entry 
 | 6 | [Push fails with "Repository not found"](#6-push-fails-with-repository-not-found) | Fixed |
 | 7 | [GitHub Actions jobs never start](#7-github-actions-jobs-never-start) | **Open** |
 | 8 | [Bugs found by testing](#8-bugs-found-by-testing) | Fixed |
+| 9 | [A real GPU proves a rule wrong](#9-a-real-gpu-proves-a-rule-wrong) | Fixed |
+| 10 | [The dashboard shows "No data"](#10-the-dashboard-shows-no-data) | Fixed |
+| 11 | [The data contradicts the explanation](#11-the-data-contradicts-the-explanation) | Fixed |
 
 ## 1. Docker client works, engine does not
 
@@ -124,3 +127,42 @@ docker inspect ... NetworkSettings.Ports       {"3000/tcp":[]}
 | "No faults found" while blind | The headline ignored checks that could not run | It now starts with `INCOMPLETE` |
 
 **The validator itself was tested too.** One alert rule was broken on purpose, and the validator failed as it should. A test that cannot fail proves nothing.
+
+## 9. A real GPU proves a rule wrong
+
+**Symptom.** The PCIe rule reported a fault below 16 lanes. A healthy RTX 4060 Laptop GPU reported:
+```
+pcie.link.width.current 8, pcie.link.width.max 8
+```
+**Cause (proven).** The rule assumed every GPU uses 16 lanes. This one supports 8.
+
+**Fix.** Compare each GPU with its own maximum, and add a test with an 8-lane card so the mistake cannot return.
+
+**Lesson.** A rule tested only on simulated data has been tested only against its author's assumptions.
+
+## 10. The dashboard shows "No data"
+
+**Symptom.** The Real GPU dashboard opened, but every panel was empty.
+
+**Evidence, one hop at a time**
+
+| Hop | Check | Result |
+|---|---|---|
+| Collector | Request its metrics page | Real readings |
+| Prometheus | List targets for `real-gpu` | Nothing listed |
+
+**Cause (proven).** Prometheus had never been told about the collector. The setting that adds it was missing from `.env`.
+
+**Fix.** Add the file to `COMPOSE_FILE` and run `docker compose up -d --wait`.
+
+**Lesson.** "Not listed" and "down" are different. Down means it tried and failed. Not listed means it never tried.
+
+## 11. The data contradicts the explanation
+
+**Symptom.** The first version of the load test page said temperature lags well behind power. The recording showed both reaching 90% of their rise in 2 seconds.
+
+**Cause (proven).** The sentence was written before the measurement, from an assumption.
+
+**Fix.** The page now states only what is computed from the readings. It also says what is *not* known: the card slowed by about 5% during the load, and that recording did not include the reason.
+
+**Lesson.** Write the conclusion after the data.

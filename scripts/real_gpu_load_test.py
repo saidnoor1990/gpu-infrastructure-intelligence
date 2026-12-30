@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Measure this PC's real GPU before, during and after a heavy load, and add it to the docs.
 
-    python3 scripts/real_gpu_load_test.py
+    python3 scripts/real_gpu_load_test.py            # measure
+    python3 scripts/real_gpu_load_test.py --redraw   # rebuild the page from the saved readings
 
 About 4 minutes. Needs Docker with GPU support and nothing else. The load is NVIDIA's nbody
 sample. Readings come from `nvidia-smi`, once a second. The load stops early if the GPU reaches
@@ -11,6 +12,7 @@ the temperature limit. Close games and other heavy programs first, and plug in a
 import argparse
 import datetime
 import json
+import math
 import platform
 import re
 import shutil
@@ -37,6 +39,20 @@ PANELS = [
     ("clocks.sm", "Speed", "MHz"),
 ]
 
+# Why the driver says it is holding the clock back. Bits from NVML nvmlClocksEventReasons.
+REASONS = {0x04: "power limit", 0x08: "hardware slowdown", 0x20: "temperature (software)",
+           0x40: "temperature (hardware)", 0x80: "power brake"}  # fmt: skip
+REASON_FIELDS = ("clocks_event_reasons.active", "clocks_throttle_reasons.active")
+
+
+def read_reasons(command: str, field: str) -> int | None:
+    result = subprocess.run([command, f"--query-gpu={field}", "--format=csv,noheader", "--id=0"],
+                            capture_output=True, text=True, timeout=10, check=False)  # fmt: skip
+    try:
+        return int(result.stdout.strip(), 16) if result.returncode == 0 else None
+    except ValueError:
+        return None
+
 
 class Recorder(threading.Thread):
     """Reads the GPU once a second until told to stop."""
@@ -46,6 +62,10 @@ class Recorder(threading.Thread):
         self.command, self.samples = command, []
         self.started, self.done = time.monotonic(), threading.Event()
         self.error: Exception | None = None
+        # The field was renamed between driver versions, so use whichever this one answers.
+        self.reason_field = next(
+            (f for f in REASON_FIELDS if read_reasons(command, f) is not None), None
+        )
 
     def run(self) -> None:
         while not self.done.wait(max(0.0, 1.0 - (time.monotonic() - self.started) % 1.0)):
@@ -60,6 +80,8 @@ class Recorder(threading.Thread):
                     row[field] = float(gpu[field])
                 except ValueError:
                     row[field] = None  # not measurable on this card
+            if self.reason_field:
+                row["reasons"] = read_reasons(self.command, self.reason_field)
             self.samples.append(row)
 
     def now(self) -> float:
@@ -99,30 +121,88 @@ def run_load(docker: str, recorder: Recorder, seconds: int, limit: float) -> tup
     return False, scores
 
 
-def average(samples: list, field: str, low: float, high: float) -> float | None:
-    values = [s[field] for s in samples if low <= s["t"] <= high and s[field] is not None]
+def average(samples: list, field: str) -> float | None:
+    values = [s[field] for s in samples if s[field] is not None]
     return round(sum(values) / len(values), 1) if values else None
 
 
+def between(samples: list, low: float, high: float) -> list:
+    return [s for s in samples if low <= s["t"] <= high]
+
+
+def busy(data: dict) -> list:
+    """Readings taken while the load was really running, without the gaps between two runs."""
+    during = between(data["samples"], data["load_start"], data["load_end"])
+    return [s for s in during if s["utilization.gpu"] is None or s["utilization.gpu"] >= 99]
+
+
 def summarize(data: dict) -> dict:
-    samples, begin, end = data["samples"], data["load_start"], data["load_end"]
-    last = samples[-1]["t"]
+    samples, last = data["samples"], data["samples"][-1]["t"]
+    working = busy(data)
     out = {}
     for field, name, unit in PANELS:
-        during = [s[field] for s in samples if begin <= s["t"] <= end and s[field] is not None]
-        before = average(samples, field, 0, begin - 2)
-        steady = average(samples, field, max(begin, end - 30), end)
-        # How long until 90% of the rise had happened?
-        reach = None
-        if before is not None and steady is not None and steady > before:
-            mark = before + 0.9 * (steady - before)
-            loaded = [s for s in samples if s["t"] >= begin and s[field] is not None]
-            reach = next((round(s["t"] - begin) for s in loaded if s[field] >= mark), None)
+        during = [s[field] for s in working if s[field] is not None]
         out[field] = {
-            "name": name, "unit": unit, "before": before, "during": steady,
+            "name": name,
+            "unit": unit,
+            "before": average(between(samples, 0, data["load_start"] - 2), field),
+            "during": average(working, field),
             "peak": round(max(during), 1) if during else None,
-            "after": average(samples, field, last - 15, last), "seconds_to_90": reach,
-        }  # fmt: skip
+            "after": average(between(samples, last - 15, last), field),
+        }
+    return out
+
+
+def findings(data: dict) -> list[str]:
+    """Only statements computed from this recording. No assumptions about how GPUs behave."""
+    samples, begin, end = data["samples"], data["load_start"], data["load_end"]
+    heat, out = "temperature.gpu", []
+    first = between(samples, begin, begin + 3)
+    ended = between(samples, end, end + 3)
+    idle = average(between(samples, 0, begin - 2), heat)
+    working = busy(data)
+    if first and ended and working and idle is not None:
+        hot = average(working[-5:], heat)
+        jump = max(s[heat] for s in first)
+        fell = min(s[heat] for s in ended)
+        out.append(
+            f"**Temperature when the load starts and stops.** It went from {idle:g} °C to {jump:g} °C"
+            f" within 3 seconds of the load starting. When the load stopped, it dropped from"
+            f" {hot:g} °C to {fell:g} °C within 3 seconds, and ended the recording at"
+            f" {average(samples[-10:], heat):g} °C."
+        )
+    third = len(working) // 3
+    if third >= 5:
+        early, late = working[:third], working[-third:]
+        power = average(early, "power.draw"), average(late, "power.draw")
+        speed = average(early, "clocks.sm"), average(late, "clocks.sm")
+        warm = average(early, heat), average(late, heat)
+        if None not in (*power, *speed, *warm) and speed[1] < 0.97 * speed[0]:
+            out.append(
+                f"**It slowed a little as the load went on.** Between the first and last third of"
+                f" the busy time, speed fell from {speed[0]:g} to {speed[1]:g} MHz"
+                f" ({100 * (speed[1] / speed[0] - 1):+.1f}%) and power from {power[0]:g} to"
+                f" {power[1]:g} W, while temperature averaged {warm[0]:g} and then {warm[1]:g} °C."
+            )
+    scores = data["gflops"]
+    if len(scores) >= 2:
+        change = 100 * (scores[-1] / max(scores) - 1)
+        out.append(
+            f"**Performance.** {len(scores)} benchmark runs, best {max(scores):.0f} GFLOP/s, last"
+            f" {scores[-1]:.0f} ({change:+.1f}%)."
+        )
+    known = [s["reasons"] for s in working if s.get("reasons") is not None]
+    if known:
+        share = {n: sum(bool(v & bit) for v in known) / len(known) for bit, n in REASONS.items()}
+        given = ", ".join(f"{n} {v:.0%}" for n, v in share.items() if v)
+        out.append(
+            "**What the driver says held the speed back,** as a share of busy readings: "
+            + (given or "nothing")
+            + "."
+        )
+    elif any("slowed" in line for line in out):
+        out.append("**Not known:** why it slowed. This recording did not include the reason the"
+                   " driver gives.")  # fmt: skip
     return out
 
 
@@ -153,7 +233,7 @@ def chart(data: dict) -> str:
         highest = max(v for _, v in points)
         step = next(s for s in (1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000)
                     if highest / s <= 4.5)  # fmt: skip
-        ceiling = step * (int(highest / step) + 1)
+        ceiling = step * math.ceil(highest / step)
 
         def y(v: float, y0: float = y0, ceiling: float = ceiling) -> float:
             return y0 + height * (1 - v / ceiling)
@@ -186,7 +266,7 @@ def section(data: dict) -> str:
     show = lambda v: "not measured" if v is None else f"{v:g}"  # noqa: E731
     lines = [
         START, "",
-        f"Measured on a **{data['gpu']}** (driver {data['driver']}) on {data['recorded']}, once a"
+        f"Measured: **{data['gpu']}** (driver {data['driver']}) on {data['recorded']}, once a"
         " second. The load is NVIDIA's nbody sample, repeated.", "",
         "![Chart of power, temperature, use and speed before, during and after the load]"
         "(evidence/real-gpu-load.svg)", "",
@@ -195,18 +275,9 @@ def section(data: dict) -> str:
     for m in s.values():
         cells = [show(m[k]) for k in ("before", "during", "peak", "after")]
         lines.append(f"| {m['name']} ({m['unit']}) | " + " | ".join(cells) + " |")
-    lines += ["", "*Under load* averages the last 30 seconds of load. *After* averages the last 15"
-              " seconds recorded. Short dips are the gaps between two runs of the load."]  # fmt: skip
-    power, heat = s["power.draw"], s["temperature.gpu"]
-    if power["seconds_to_90"] is not None and heat["seconds_to_90"] is not None:
-        lines += ["", "**What it shows.** Power got to 90% of its rise in"
-                  f" about {power['seconds_to_90']} s and temperature in {heat['seconds_to_90']} s."
-                  " Metal takes time to warm up and cool down, so temperature describes the last minute"
-                  " or so while power describes this moment."]  # fmt: skip
-    if data["gflops"]:
-        first, last = data["gflops"][0], data["gflops"][-1]
-        lines += ["", f"The benchmark ran {len(data['gflops'])} times: {first:.0f} GFLOP/s the"
-                  f" first time and {last:.0f} the last."]  # fmt: skip
+    lines += ["", "*Under load* counts only readings at 99% busy or more, which leaves out the"
+              " short gaps between two runs. *After* is the last 15 seconds."]  # fmt: skip
+    lines += ["", "### What this recording shows", "", *(f"- {f}" for f in findings(data))]
     if data["stopped_early"]:
         lines += ["", f"The load was stopped early at the {data['limit']:g} °C safety limit."]
     return "\n".join([*lines, "", END])
@@ -230,7 +301,12 @@ def main() -> None:
     parser.add_argument("--limit", type=float, default=87, help="stop the load at this °C")
     parser.add_argument("--nvidia-smi", default="nvidia-smi")
     parser.add_argument("--docker", default="docker")
+    parser.add_argument("--redraw", action="store_true", help="rebuild from saved readings")
     args = parser.parse_args()
+    if args.redraw:
+        write_page(json.loads(DATA.read_text(encoding="utf-8")))
+        print("rebuilt docs/real-gpu.md")
+        return
     smi, docker = shutil.which(args.nvidia_smi), shutil.which(args.docker)
     if not smi or not docker:
         sys.exit(f"{args.docker if smi else args.nvidia_smi} was not found")

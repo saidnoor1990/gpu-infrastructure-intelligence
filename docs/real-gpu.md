@@ -39,22 +39,25 @@ python3 scripts/real_gpu_load_test.py
 
 <!-- load-test:start -->
 
-Measured on a **NVIDIA GeForce RTX 4060 Laptop GPU** (driver 566.14) on 2026-12-30, once a second. The load is NVIDIA's nbody sample, repeated.
+Measured: **NVIDIA GeForce RTX 4060 Laptop GPU** (driver 566.14) on 2026-12-30, once a second. The load is NVIDIA's nbody sample, repeated.
 
 ![Chart of power, temperature, use and speed before, during and after the load](evidence/real-gpu-load.svg)
 
 | | Before | Under load | Peak | After |
 |---|---|---|---|---|
-| Power (W) | 11.2 | 47.3 | 76.5 | 11.1 |
-| Temperature (°C) | 47 | 63.4 | 68 | 48.4 |
-| Busy (%) | 0 | 84.9 | 100 | 0 |
-| Speed (MHz) | 1854.3 | 1837 | 2280 | 1770 |
+| Power (W) | 11.2 | 52.8 | 76.5 | 11.1 |
+| Temperature (°C) | 47 | 64.5 | 68 | 48.4 |
+| Busy (%) | 0 | 100 | 100 | 0 |
+| Speed (MHz) | 1854.3 | 1892 | 2280 | 1770 |
 
-*Under load* averages the last 30 seconds of load. *After* averages the last 15 seconds recorded. Short dips are the gaps between two runs of the load.
+*Under load* counts only readings at 99% busy or more, which leaves out the short gaps between two runs. *After* is the last 15 seconds.
 
-**What it shows.** Power got to 90% of its rise in about 2 s and temperature in 2 s. Metal takes time to warm up and cool down, so temperature describes the last minute or so while power describes this moment.
+### What this recording shows
 
-The benchmark ran 9 times: 6243 GFLOP/s the first time and 6420 the last.
+- **Temperature when the load starts and stops.** It went from 47 °C to 65 °C within 3 seconds of the load starting. When the load stopped, it dropped from 65.4 °C to 53 °C within 3 seconds, and ended the recording at 48.1 °C.
+- **It slowed a little as the load went on.** Between the first and last third of the busy time, speed fell from 1941.7 to 1840 MHz (-5.2%) and power from 53.9 to 51.6 W, while temperature averaged 63.7 and then 64.8 °C.
+- **Performance.** 9 benchmark runs, best 6867 GFLOP/s, last 6420 (-6.5%).
+- **Not known:** why it slowed. This recording did not include the reason the driver gives.
 
 <!-- load-test:end -->
 

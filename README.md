@@ -4,7 +4,13 @@ Monitoring and diagnostics for GPU fleets. It simulates 16 nodes and 128 GPUs wi
 
 > **All GPU fleet telemetry here is simulated.** Every hardware series carries `simulated="true"`, and nothing here can reach or change real hardware.
 
-![ci](../../actions/workflows/ci.yml/badge.svg)
+## Tested against a real GPU
+
+The fleet is simulated, so the project was also pointed at a real card: an RTX 4060 Laptop GPU, measured before, during and after a heavy load.
+
+![Real RTX 4060: power, temperature, use and speed before, during and after a load](docs/evidence/real-gpu-load.svg)
+
+It proved two assumptions wrong. A PCIe rule would have called this healthy card broken, and a written explanation of how temperature behaves did not match the readings. Both were corrected. [Results and details](docs/real-gpu.md).
 
 ## What it does
 
@@ -54,10 +60,6 @@ The [Phase 1 guide](docs/phase-1-guide.md) walks through this step by step.
 ## See the whole fleet
 
 In Grafana, open **Fleet Map** for all 128 GPUs, one row per server, grouped by simulated customer. Change the customers in `.env` with `GII_CUSTOMERS=Name:nodes:subnet,Name:nodes:subnet`. The names are invented and do not refer to real companies.
-
-## One real GPU
-
-Most of the fleet is simulated, so the project was also pointed at [one real GPU](docs/real-gpu.md), an RTX 4060 Laptop. It immediately showed that an early diagnostic rule was wrong.
 
 ## Real Kubernetes lab
 

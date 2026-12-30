@@ -50,6 +50,7 @@ Several fields used here, including throttle seconds, ECC, PCIe width, power lim
 ## Where the simulator is simpler than reality
 
 - One GPU model, shaped like an 8-GPU H100 SXM5 node. The 85 °C and 90 °C thresholds are assumptions; real ones depend on board and VBIOS.
+- Temperature follows one 20-second curve. A [real RTX 4060](real-gpu.md) behaved differently: it jumped about 18 °C within 3 seconds, dropped about 12 °C within 3 seconds of the load ending, and then cooled slowly.
 - A missing GPU simply stops reporting. On a real node XID 79 would usually be in the kernel log, which this project does not read yet.
 - The last-XID gauge holds one value, as in DCGM. A real uncorrectable error often logs several XIDs, for example 48, 63 and 94.
 - Faults do not spread. A real NVLink or RDMA fault would also slow the job on other nodes.
