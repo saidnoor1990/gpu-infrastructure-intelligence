@@ -4,6 +4,10 @@ Monitoring and diagnostics for GPU fleets. It simulates 16 nodes and 128 GPUs wi
 
 > **All GPU fleet telemetry here is simulated.** Every hardware series carries `simulated="true"`, and nothing here can reach or change real hardware.
 
+![Fleet Map dashboard: two GPUs in red among healthy ones, with firing alerts counted per customer](docs/images/fleet-map.png)
+
+*Fleet Map with two injected faults: an overheating GPU on `sim-gpu-03` and correctable memory errors on `sim-gpu-08`. Each red cell counts the alerts firing on that GPU. The list scrolls, so 14 of the 16 servers are visible. Customer names are made up.*
+
 ## Tested against a real GPU
 
 The fleet is simulated, so the project was also pointed at a real card: an RTX 4060 Laptop GPU, measured before, during and after a heavy load.
