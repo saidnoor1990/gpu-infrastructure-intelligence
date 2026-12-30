@@ -61,6 +61,14 @@ In Grafana, open **Fleet Map** for all 128 GPUs, one row per server, grouped by 
 
 The [Kubernetes lab](docs/kubernetes-lab.md) runs a real three-node cluster with pretend GPUs and shows it in the same Grafana. The cluster is real; only its GPU count is made up.
 
+## See the evidence
+
+All 11 faults were injected and recorded: [charts, numbers and how to tell each one apart](docs/fault-guide.md).
+
+![A GPU overheats, passes 85 °C and slows down while its neighbours stay normal](docs/evidence/thermal_throttle.png)
+
+The [troubleshooting log](docs/troubleshooting-log.md) covers the real problems hit along the way, including one that is still open.
+
 ## Engineering choices worth a look
 
 - **No invented metric names.** [A contract file](contracts/upstream-metrics.json) is generated from NVIDIA and node_exporter source, and a test fails if the simulator emits a name or type that does not exist upstream. Metrics this project defines start with `gii_`.
@@ -86,6 +94,6 @@ make dev lint test   # Python environment, linting, types, tests
 make rules           # Prometheus config check and rule unit tests
 ```
 
-Docs: [telemetry reference and simulator limits](docs/telemetry.md) · [validation record](docs/validation.md) · [Phase 1 guide](docs/phase-1-guide.md)
+Docs: **[fault guide with recorded evidence](docs/fault-guide.md)** · **[troubleshooting log](docs/troubleshooting-log.md)** · [telemetry reference and simulator limits](docs/telemetry.md) · [validation record](docs/validation.md) · [Phase 1 guide](docs/phase-1-guide.md)
 
 Not affiliated with NVIDIA. MIT licensed.

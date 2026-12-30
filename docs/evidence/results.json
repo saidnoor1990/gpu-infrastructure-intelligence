@@ -1,0 +1,246 @@
+{
+ "recorded": "2026-12-31",
+ "platform": "Linux aarch64",
+ "prometheus": "2.45.3+ds",
+ "gpus": 128.0,
+ "faults": {
+  "thermal_throttle": {
+   "node": "sim-gpu-01",
+   "gpu": 3,
+   "measured": [
+    {
+     "what": "Temperature (\u00b0C)",
+     "before": 57.8,
+     "during": 84.0,
+     "after": 57.6
+    },
+    {
+     "what": "GPU speed (MHz)",
+     "before": 1980.0,
+     "during": 1067.3,
+     "after": 1980.0
+    }
+   ],
+   "alerts": {
+    "GPUThermalThrottling": 30
+   },
+   "diagnosis": null
+  },
+  "power_cap": {
+   "node": "sim-gpu-02",
+   "gpu": 1,
+   "measured": [
+    {
+     "what": "Power limit (W)",
+     "before": 700.0,
+     "during": 300.0,
+     "after": 700.0
+    },
+    {
+     "what": "GPU speed (MHz)",
+     "before": 1980.0,
+     "during": 791.3,
+     "after": 1980.0
+    }
+   ],
+   "alerts": {
+    "GPUPowerCapped": 25
+   },
+   "diagnosis": null
+  },
+  "power_brake": {
+   "node": "sim-gpu-04",
+   "gpu": null,
+   "measured": [
+    {
+     "what": "Speed of all 8 GPUs (MHz)",
+     "before": 1980.0,
+     "during": 990.0,
+     "after": 1980.0
+    },
+    {
+     "what": "Unhealthy power supplies",
+     "before": 0.0,
+     "during": 1.0,
+     "after": 0.0
+    }
+   ],
+   "alerts": {
+    "GPUHardwarePowerBrake": 15,
+    "PSUUnhealthy": 20
+   },
+   "diagnosis": null
+  },
+  "ecc_correctable": {
+   "node": "sim-gpu-05",
+   "gpu": 0,
+   "measured": [
+    {
+     "what": "Total errors",
+     "before": 420.0,
+     "during": 801.0,
+     "after": 841.0
+    },
+    {
+     "what": "Errors in the last minute",
+     "before": 0.0,
+     "during": 120.0,
+     "after": 0.0
+    }
+   ],
+   "alerts": {
+    "GPUCorrectableECCRate": 25
+   },
+   "diagnosis": "WARNING  sim-gpu-05 GPU 0\nCustomer: Frontier AI Lab   Server IP: 10.20.1.15\nCorrectable ECC errors occurred within the last 2m\nWhy WARNING: The hardware corrected every error and jobs run at full speed. It can wait for a ticket.\n\nEVIDENCE (measured)\n  + About 240 correctable errors in the last 2m\n      increase(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL{node=\"sim-gpu-05\",gpu=\"0\"}[2m])\n\nRULED OUT\n  - Slowdown: SM clock is at 100% of maximum\n      DCGM_FI_DEV_SM_CLOCK_HERTZ{node=\"sim-gpu-05\",gpu=\"0\"} / DCGM_FI_DEV_SM_MAX_CLOCK_HERTZ{node=\"sim-gpu-05\",gpu=\"0\"}\n  - Uncorrectable errors: none\n      DCGM_FI_DEV_ECC_DBE_VOL_TOTAL{node=\"sim-gpu-05\",gpu=\"0\"}\n  - Row remap failure: flag is not set\n      DCGM_FI_DEV_ROW_REMAP_FAILED{node=\"sim-gpu-05\",gpu=\"0\"}\n  - Node-wide problem: only this GPU is affected\n      count(increase(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL{node=\"sim-gpu-05\"}[2m]) > 0)\n\nPOSSIBLE CAUSES (not confirmed)\n  ? A weak memory region on this GPU\n      test: See whether errors return under load after the node is drained and tested\n  ? A temporary disturbance\n      test: Watch the rate for 24 hours. A disturbance stops by itself\n\nSTILL UNKNOWN\n  ? Whether the memory is faulty. The errors are real, but metrics cannot show the cause.\n\nNEXT COMMANDS (run on the real node; the engine never runs them)\n  $ nvidia-smi -q -d ECC -i 0\n      Error counts, since reload and lifetime\n  $ nvidia-smi -q -d ROW_REMAPPER -i 0\n      Rows remapped, pending or failed\n  $ sudo dmesg -T | grep -i 'NVRM: Xid'\n      GPU errors in the kernel log\n  $ dcgmi diag -r 3 -i 0  [DISRUPTIVE: drain the node and get approval first]\n      Stress test the GPU\n\nFIXED WHEN\n  * increase(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL{node=\"sim-gpu-05\",gpu=\"0\"}[2m]) stays at 0 while the GPU is under load\n  * The total does not need to be 0. It is history until a GPU reset or driver reload\n  * Uncorrectable errors are still 0"
+  },
+  "ecc_uncorrectable": {
+   "node": "sim-gpu-06",
+   "gpu": 2,
+   "measured": [
+    {
+     "what": "Uncorrectable errors",
+     "before": 0.0,
+     "during": 1.0,
+     "after": 0.0
+    },
+    {
+     "what": "Memory swap waiting for a reset",
+     "before": 0.0,
+     "during": 1.0,
+     "after": 0.0
+    }
+   ],
+   "alerts": {
+    "GPURowRemapPending": 5,
+    "GPUUncorrectableECC": 5
+   },
+   "diagnosis": null
+  },
+  "gpu_missing": {
+   "node": "sim-gpu-07",
+   "gpu": 5,
+   "measured": [
+    {
+     "what": "GPUs reporting",
+     "before": 8.0,
+     "during": 7.0,
+     "after": 8.0
+    },
+    {
+     "what": "Its temperature (\u00b0C): the line just stops",
+     "before": 56.4,
+     "during": null,
+     "after": 56.6
+    }
+   ],
+   "alerts": {
+    "GPUMissing": 15
+   },
+   "diagnosis": "CRITICAL  sim-gpu-07\nCustomer: Hyperscale Cloud   Server IP: 10.20.2.11\n1 of 8 GPUs not reporting\nWhy CRITICAL: The customer has fewer GPUs than expected. Any job that was using a lost GPU has probably failed.\n\nEVIDENCE (measured)\n  + Inventory expects 8 GPUs\n      max by (node) (gii_inventory_expected_gpus{node=\"sim-gpu-07\"})\n  + 1 of them not reporting\n      count(DCGM_FI_DEV_GPU_TEMP_CELSIUS{node=\"sim-gpu-07\"})\n  + Last seen in the past 1h: GPU 5, GPU-SIM-0705-01d738602ab6\n      last_over_time(DCGM_FI_DEV_GPU_TEMP_CELSIUS{node=\"sim-gpu-07\"}[1h]) unless on (UUID) DCGM_FI_DEV_GPU_TEMP_CELSIUS{node=\"sim-gpu-07\"}\n  + The other GPUs on this node still report\n      DCGM_FI_DEV_GPU_TEMP_CELSIUS{node=\"sim-gpu-07\"}\n\nRULED OUT\n  - Crashed exporter: it is up and answering\n      up{job=\"dcgm\",node=\"sim-gpu-07\"}\n  - Failed power supply: all report healthy\n      count(gii_bmc_psu_healthy{node=\"sim-gpu-07\"} == 0) or 0 * max(gii_bmc_psu_healthy{node=\"sim-gpu-07\"})\n\nPOSSIBLE CAUSES (not confirmed)\n  ? The GPU dropped off the PCIe bus\n      test: It is absent from lspci as well as nvidia-smi\n  ? The GPU is on the bus but the driver cannot use it\n      test: lspci lists it but nvidia-smi does not\n\nSTILL UNKNOWN\n  ? Why it is gone. A GPU that has stopped reporting cannot say what happened to it.\n  ? Whether XID 79 (fallen off the bus) was logged. That is in the node's kernel log.\n\nNEXT COMMANDS (run on the real node; the engine never runs them)\n  $ nvidia-smi -L\n      GPUs the driver can see, with UUIDs\n  $ lspci -d 10de:\n      NVIDIA devices on the PCIe bus (10de is NVIDIA's ID)\n  $ sudo dmesg -T | grep -i 'NVRM: Xid'\n      Look for XID 79 near the time it left\n  $ sudo ipmitool sel elist | tail -20\n      Recent hardware events from the BMC\n  $ sudo ipmitool chassis power cycle  [DISRUPTIVE: drain the node and get approval first]\n      Re-detect the GPU\n\nFIXED WHEN\n  * count(DCGM_FI_DEV_GPU_TEMP_CELSIUS{node=\"sim-gpu-07\"}) equals 8\n  * The same UUID is back, or inventory was updated with the replacement\n  * It stays present under load and after another reboot"
+  },
+  "nvlink_errors": {
+   "node": "sim-gpu-08",
+   "gpu": 4,
+   "measured": [
+    {
+     "what": "Link errors in the last minute",
+     "before": 0.0,
+     "during": 1202.5,
+     "after": 0.0
+    },
+    {
+     "what": "NVLink traffic (GB/s)",
+     "before": 485.7,
+     "during": 241.2,
+     "after": 484.0
+    }
+   ],
+   "alerts": {
+    "GPUNVLinkErrors": 20
+   },
+   "diagnosis": null
+  },
+  "pcie_degraded": {
+   "node": "sim-gpu-09",
+   "gpu": 6,
+   "measured": [
+    {
+     "what": "Lanes in use",
+     "before": 16.0,
+     "during": 8.0,
+     "after": 16.0
+    },
+    {
+     "what": "Data sent again in the last minute",
+     "before": 0.0,
+     "during": 180.0,
+     "after": 0.0
+    }
+   ],
+   "alerts": {
+    "GPUPCIeWidthDegraded": 15
+   },
+   "diagnosis": "WARNING  sim-gpu-09 GPU 6\nCustomer: Hyperscale Cloud   Server IP: 10.20.2.13\nPCIe link is running at x8 instead of x16\nWhy WARNING: The GPU works, but data transfers can be slower. It can wait for a ticket.\n\nEVIDENCE (measured)\n  + Link is x8, expected x16\n      DCGM_FI_DEV_PCIE_LINK_WIDTH{node=\"sim-gpu-09\",gpu=\"6\"}\n  + About 361 replays in the last 2m\n      increase(DCGM_FI_DEV_PCIE_REPLAY_TOTAL{node=\"sim-gpu-09\",gpu=\"6\"}[2m])\n\nRULED OUT\n  - Reduced traffic now: 97% of its neighbours\n      DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND{node=\"sim-gpu-09\",gpu=\"6\"} / on (node) quantile by (node) (0.5, DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND{node=\"sim-gpu-09\"})\n  - Slow GPU core: SM clock is at 100%\n      DCGM_FI_DEV_SM_CLOCK_HERTZ{node=\"sim-gpu-09\",gpu=\"6\"} / DCGM_FI_DEV_SM_MAX_CLOCK_HERTZ{node=\"sim-gpu-09\",gpu=\"6\"}\n  - Node-wide problem: only this GPU is affected\n      count(DCGM_FI_DEV_PCIE_LINK_WIDTH{node=\"sim-gpu-09\"} < 16)\n\nPOSSIBLE CAUSES (not confirmed)\n  ? The link negotiated badly at boot\n      test: After draining, power-cycle the node and see whether it returns to x16\n  ? A bad connection: seating, dirt, or a damaged connector or riser\n      test: If a power cycle does not help, have it inspected and reseated, then recheck\n  ? Failing hardware: GPU, baseboard, or slot\n      test: If the platform allows it, swap parts and see if the fault follows the GPU\n\nSTILL UNKNOWN\n  ? Which part is at fault. Metrics show the link is narrow, not why.\n\nNEXT COMMANDS (run on the real node; the engine never runs them)\n  $ nvidia-smi --query-gpu=index,pcie.link.width.current,pcie.link.width.max --format=csv -i 6\n      Current width next to the maximum this GPU and slot support\n  $ sudo lspci -s 0000:70:00.0 -vv | grep -E 'LnkCap|LnkSta'\n      LnkCap is what the link can do, LnkSta is what it is doing\n  $ sudo dmesg -T | grep -iE 'AER|pcie'\n      PCIe errors in the kernel log\n  $ sudo ipmitool chassis power cycle  [DISRUPTIVE: drain the node and get approval first]\n      Retrain every link\n\nFIXED WHEN\n  * DCGM_FI_DEV_PCIE_LINK_WIDTH{node=\"sim-gpu-09\",gpu=\"6\"} reads 16 after the repair and again after a reboot\n  * increase(DCGM_FI_DEV_PCIE_REPLAY_TOTAL{node=\"sim-gpu-09\",gpu=\"6\"}[2m]) stays at 0 under load"
+  },
+  "rdma_link_down": {
+   "node": "sim-gpu-10",
+   "gpu": 7,
+   "measured": [
+    {
+     "what": "Port state (4 = up, 1 = down)",
+     "before": 4.0,
+     "during": 1.0,
+     "after": 4.0
+    },
+    {
+     "what": "Received (GB/s)",
+     "before": 22.8,
+     "during": 0.0,
+     "after": 22.1
+    }
+   ],
+   "alerts": {
+    "RDMAPortDown": 20
+   },
+   "diagnosis": null
+  },
+  "bmc_unreachable": {
+   "node": "sim-gpu-11",
+   "gpu": null,
+   "measured": [
+    {
+     "what": "BMC answering (1 = yes)",
+     "before": 1.0,
+     "during": 0.0,
+     "after": 1.0
+    },
+    {
+     "what": "GPUs reporting",
+     "before": 8.0,
+     "during": 8.0,
+     "after": 8.0
+    }
+   ],
+   "alerts": {
+    "BMCUnreachable": 20
+   },
+   "diagnosis": null
+  },
+  "firmware_mismatch": {
+   "node": "sim-gpu-12",
+   "gpu": null,
+   "measured": [
+    {
+     "what": "Parts off the baseline",
+     "before": 0.0,
+     "during": 1.0,
+     "after": 0.0
+    }
+   ],
+   "alerts": {
+    "FirmwareDrift": 15
+   },
+   "diagnosis": null
+  }
+ }
+}
